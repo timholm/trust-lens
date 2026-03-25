@@ -1,0 +1,24 @@
+# trust-lens
+
+> Interpretable trust scoring sidecar for YOLO object detections using Kolmogorov-Arnold Networks.
+
+## Docs
+
+- [README](README.md): Overview, install, usage, API reference
+- [SPEC](SPEC.md): Original requirements, research papers, reference repos
+
+## Source Files
+
+- [main.go](main.go): Entry point; delegates to cmd.Execute()
+- [cmd/root.go](cmd/root.go): Cobra root command; global flags --config, --model, --verbose
+- [cmd/analyze.go](cmd/analyze.go): "analyze" subcommand; reads YOLO detections from file or stdin, outputs JSON/JSONL trust scores
+- [cmd/serve.go](cmd/serve.go): "serve" subcommand; starts HTTP server with /health and /analyze endpoints
+- [internal/config/config.go](internal/config/config.go): Config struct with defaults; JSON file loader; class names file loader
+- [internal/detect/parser.go](internal/detect/parser.go): Detection struct; ParseYOLO for text format; ParseJSON for structured input
+- [internal/detect/nms.go](internal/detect/nms.go): IoU computation and class-aware Non-Maximum Suppression
+- [internal/trust/features.go](internal/trust/features.go): Extracts 5 normalized features per detection: confidence, rel_area, aspect_ratio, edge_proximity, overlap_density
+- [internal/trust/spline.go](internal/trust/spline.go): Uniform cubic B-spline implementation with de Boor's algorithm for KAN activations
+- [internal/trust/kan.go](internal/trust/kan.go): Two-layer KAN (5→8→1); forward pass; default heuristic initialization; model save/load as JSON
+- [internal/trust/attribution.go](internal/trust/attribution.go): Integrated-gradients attribution; trust level categorization (high/medium/low/very_low)
+- [internal/export/json.go](internal/export/json.go): DetectionResult and FrameResult structs; WriteJSON and WriteJSONLine output functions
+- [internal/server/rest.go](internal/server/rest.go): HTTP server with logging middleware; /health GET and /analyze POST handlers
